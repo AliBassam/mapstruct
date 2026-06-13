@@ -103,7 +103,9 @@ public class SourceRHS extends ModelElement implements Assignment {
         if ( sourcePresenceCheckerReference != null ) {
             return sourcePresenceCheckerReference.getImportTypes();
         }
-
+        if ( sourceLocalVarName != null ) {
+            return sourceType.getImportTypes();
+        }
         return Collections.emptySet();
     }
 

@@ -506,6 +506,16 @@ public class PropertyMapping extends ModelElement {
                     // however, a local var is not needed if there's no need to check for null.
                     rhs.setSourceLocalVarName( null );
                 }
+                else if ( nvcs == ALWAYS
+                    && rhs.getSourceLocalVarName() == null
+                    && !rhs.isSourceReferenceParameter()
+                    && rhs.getSourcePresenceCheckerReference() == null ) {
+                    // NullValueCheckStrategy.ALWAYS forces a null check on a simple property accessor.
+                    // Introduce a local variable so the accessor is not invoked twice: once inside the
+                    // null-guard condition and once in the setter call. See #4030.
+                    String desiredName = sourcePropertyName != null ? sourcePropertyName : targetPropertyName;
+                    rhs.setSourceLocalVarName( rhs.createUniqueVarName( desiredName ) );
+                }
                 reportErrorWhenSetToDefaultCannotConstructTarget( targetType, null );
                 return new SetterWrapper(
                     rhs,
